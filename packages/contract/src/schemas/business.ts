@@ -65,3 +65,48 @@ export const SearchResponse = z.object({
   predictions: z.array(SearchPrediction),
 });
 export type SearchResponse = z.infer<typeof SearchResponse>;
+
+/**
+ * GET /api/databusinessfloat-sparse/?business=&field__name= -- per-business
+ * float fields. field__name=AVGBUSINESSSCORE is the 0-10 average score the
+ * business page shows. `count` is 0 when Beli has no value for the field.
+ */
+export const BusinessFloatResponse = z
+  .object({
+    count: z.number().int(),
+    results: z.array(
+      z
+        .object({
+          business: IntId,
+          field: z.number().int().optional(),
+          value: z.number().nullable(),
+        })
+        .passthrough(),
+    ),
+  })
+  .passthrough();
+export type BusinessFloatResponse = z.infer<typeof BusinessFloatResponse>;
+
+/** GET /api/business-count-rated/{id}/ -- how many members have rated it. */
+export const BusinessRatingCountResponse = z
+  .object({ count: z.number().int() })
+  .passthrough();
+
+/**
+ * GET /api/rec-score/?user=&business=[&category=] -- the 0-10 score Beli
+ * predicts for this user ("Rec score"). `expected_percentile` is that score
+ * and is null when Beli has no prediction; `rank_count` mirrors the count
+ * from business-count-rated.
+ */
+export const RecScoreResponse = z
+  .object({
+    results: z
+      .object({
+        business: IntId.optional(),
+        expected_percentile: z.number().nullable().optional(),
+        rank_count: z.number().int().nullable().optional(),
+        score_source: z.string().nullable().optional(),
+      })
+      .passthrough(),
+  })
+  .passthrough();

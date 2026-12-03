@@ -51,13 +51,25 @@ export function registerDiscoveryTools(server: McpServer, ctx: AppContext): void
     "business_detail",
     {
       title: "Business detail",
-      description: "Get full details for a business by its integer id.",
+      description:
+        "Get full details for a business by its integer id, with the scores its " +
+        "Beli page shows: `scores.avg_score` (0-10 average across all members), " +
+        "`scores.rating_count` (how many members rated it) and `scores.rec_score` " +
+        "(0-10 score Beli predicts for you). A score is null when Beli has none.",
       inputSchema: { businessId: z.number().int() },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     guard(async ({ businessId }) => {
       await ctx.throttle();
-      return ok(await ctx.client.businessById(businessId));
+      const detail = await ctx.client.businessById(businessId);
+      const scores = await ctx.client.businessScores(businessId, () =>
+        ctx.throttle(),
+      );
+      const list = (detail as { results?: unknown[] }).results;
+      if (Array.isArray(list) && list.length) {
+        return ok({ ...detail, results: [{ scores, ...(list[0] as object) }, ...list.slice(1)] });
+      }
+      return ok({ scores, ...(detail as object) });
     }),
   );
 }

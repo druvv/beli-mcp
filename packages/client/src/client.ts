@@ -42,6 +42,13 @@ type ResponseOf<K extends EndpointId> = z.infer<Endpoints[K]["response"]>;
 
 const ACCESS_SKEW_SECONDS = 120;
 
+/** Business-page scores, all on Beli's 0-10 scale; null when unavailable. */
+export interface BusinessScores {
+  avg_score: number | null;
+  rating_count: number | null;
+  rec_score: number | null;
+}
+
 export class BeliClient {
   private state: SessionState = emptySession();
   private readonly store: SessionStore;
@@ -281,6 +288,47 @@ export class BeliClient {
     return this.request("business", {
       query: { id, from_business_page: "true" },
     });
+  }
+
+  /**
+   * The scores the app's business page shows: the 0-10 average across all
+   * members, how many have rated it, and the Rec score Beli predicts for you.
+   * Calls are made one after another; any that fails is null rather than
+   * failing the rest. `pause` runs before each call (the MCP throttle).
+   */
+  async businessScores(
+    id: number,
+    pause: () => Promise<void> = async () => {},
+  ): Promise<BusinessScores> {
+    await this.ensureAuth();
+    const attempt = async <T>(fn: () => Promise<T>): Promise<T | null> => {
+      await pause();
+      try {
+        return await fn();
+      } catch {
+        return null;
+      }
+    };
+    const avg = await attempt(() =>
+      this.request("businessFloat", {
+        query: { business: id, field__name: "AVGBUSINESSSCORE" },
+      }),
+    );
+    const count = await attempt(() =>
+      this.request("businessRatingCount", { params: { id } }),
+    );
+    const rec = await attempt(() =>
+      this.request("recScore", {
+        query: { user: this.requireUserId(), business: id },
+      }),
+    );
+    const round = (v: number | null | undefined) =>
+      typeof v === "number" ? Math.round(v * 10) / 10 : null;
+    return {
+      avg_score: round(avg?.results[0]?.value),
+      rating_count: count?.count ?? rec?.results.rank_count ?? null,
+      rec_score: round(rec?.results.expected_percentile),
+    };
   }
 
   /** Resolve a name+location to an integer business id (inline id or place_id). */

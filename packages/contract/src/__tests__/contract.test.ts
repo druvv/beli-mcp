@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   AddRankingRequest,
+  BusinessFloatResponse,
+  BusinessRatingCountResponse,
   buildOpenApiDocument,
+  RecScoreResponse,
   endpoints,
   SENTIMENT_VALUE,
   UploadPhotoFields,
@@ -52,5 +55,21 @@ describe("@beli/contract", () => {
     const doc = buildOpenApiDocument();
     expect(doc.openapi).toBe("3.1.0");
     expect(Object.keys(doc.paths ?? {}).length).toBeGreaterThan(5);
+  });
+
+  it("parses the business-page score responses seen live", () => {
+    // Ramen Danbo Park Slope, 2026-12-03.
+    const avg = BusinessFloatResponse.parse({
+      count: 1,
+      results: [{ id: 743951654, business: 5183, field: 206, value: 8.069730027161242 }],
+    });
+    expect(avg.results[0]?.value).toBeCloseTo(8.07, 2);
+    expect(BusinessRatingCountResponse.parse({ count: 4540 }).count).toBe(4540);
+    const rec = RecScoreResponse.parse({
+      results: { business: 5183, expected_percentile: 8.5039, rank_count: 4540, score_source: null },
+    });
+    expect(rec.results.expected_percentile).toBeCloseTo(8.5, 1);
+    expect(BusinessFloatResponse.parse({ count: 0, results: [] }).results).toHaveLength(0);
+    expect(endpoints.businessRatingCount.path).toBe("/api/business-count-rated/{id}/");
   });
 });

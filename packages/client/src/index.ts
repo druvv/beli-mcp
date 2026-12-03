@@ -1,4 +1,4 @@
-export { BeliClient, type BeliClientOptions } from "./client.js";
+export { BeliClient, type BeliClientOptions, type BusinessScores } from "./client.js";
 export { BeliApiError } from "./http.js";
 export {
   type SessionState,
