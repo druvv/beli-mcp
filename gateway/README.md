@@ -66,11 +66,24 @@ including the OAuth secrets.
 
 ### Tools
 
-By default the gateway exposes the read tools plus Want-to-Try bookmarks:
-`auth_status`, `search_places`, `find_business`, `business_detail`,
-`get_been`, `get_want_to_try`, `list_photos`, `bookmark` and `unbookmark`.
+By default the gateway exposes the agent-facing place tools. They are
+built so the usual questions take one call, and every place comes back in
+one compact shape with its **Rec score**: Beli's 0–10 prediction for you,
+the number on the app's Recs page.
 
-`BELI_MCP_TOOLS` can add others, such as `rank_place` or the draft tools.
+| Tool | For |
+|---|---|
+| `find_places` | "Good Japanese near Park Slope I haven't tried": an area (`near` as lat,lng plus `radius_mi`, or `neighborhood`/`city`) plus `cuisine`, `max_price`, `open_now`, `not_been`, sorted by score, distance or trending. Your Been and Want to Try places are marked. |
+| `lookup_place` | "Is Lilia any good?": up to 5 name matches, with scores |
+| `place_details` | One place: hours, open now, the all-members average score, website, phone, reservations |
+| `get_list` | Your own or a friend's Been or Want to Try list (`person` can be a name), filtered by area and cuisine. Been places include the owner's own score. |
+| `find_person` | Find a member when a name is ambiguous |
+| `save_place`, `unsave_place` | Add to or remove from Want to Try |
+
+The older tools, which each map to one endpoint (`search_places`,
+`find_business`, `business_detail`, `get_been`, `get_want_to_try`,
+`bookmark`, ...), are still there for stdio use. `BELI_MCP_TOOLS` can expose
+them, or `rank_place` and the draft tools.
 Because `BELI_ALLOW_WRITES=1` is set, any write you list takes effect as
 soon as Claude calls it.
 

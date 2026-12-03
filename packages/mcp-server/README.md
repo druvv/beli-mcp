@@ -123,6 +123,12 @@ Login is by **phone number** (E.164), not email.
 
 | Tool | Kind | Description |
 |------|------|-------------|
+| `find_places` | read | **Start here.** Places in an area (lat,lng + radius, or neighborhood/city) ranked by Rec score (Beli's 0–10 prediction for you), with cuisine, price, open-now and not-been filters. Marks places you've been to or saved. |
+| `lookup_place` | read | A place by name, up to 5 matches, with Rec score and rating count. |
+| `place_details` | read | One place: Rec score, all-members average score, rating count, hours, open now, website, phone. |
+| `get_list` | read | Your own or a friend's (`person`: name or username) Been or Want to Try list, filtered by area/cuisine, with scores. |
+| `find_person` | read | Find a member by name; people you follow first. |
+| `save_place` / `unsave_place` | **write** | Add to or remove from "Want to Try". |
 | `search_places` | read | Place typeahead near a location (Google Places). |
 | `find_business` | read | Resolve a name+location to a Beli `business_id`. |
 | `business_detail` | read | Full business details by id. |

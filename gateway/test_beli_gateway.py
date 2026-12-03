@@ -38,7 +38,7 @@ def upstream(monkeypatch):
 
 async def test_lists_only_allowed_tools(upstream):
     names = {t.name for t in await upstream.tools()}
-    assert names == {"search_places", "bookmark", "get_been"}
+    assert names == {"find_places", "save_place", "get_list"}
 
 
 @pytest.mark.parametrize("name", ["rank_place", "upload_photo", "login", "nonexistent"])
@@ -48,18 +48,18 @@ async def test_hidden_tools_are_refused_without_reaching_upstream(upstream, name
 
 
 async def test_allowed_call_is_forwarded_with_arguments(upstream):
-    r = await upstream.call("search_places", {"term": "Danbo"})
+    r = await upstream.call("find_places", {"term": "Danbo"})
     assert not r.isError
     assert json.loads(r.content[0].text)["term"] == "Danbo"
 
 
 async def test_upstream_errors_pass_through(upstream):
-    r = await upstream.call("bookmark", {"businessId": 1})
+    r = await upstream.call("save_place", {"businessId": 1})
     assert r.isError and "blocked" in r.content[0].text
 
 
 async def test_upstream_sees_beli_env_but_not_the_connector_password(upstream):
-    r = await upstream.call("get_been", {})
+    r = await upstream.call("get_list", {})
     seen = json.loads(r.content[0].text)
     assert seen["BELI_PASSWORD"] == "beli-secret"
     # Routing Beli through a proxy depends on these reaching upstream.
@@ -85,7 +85,7 @@ GOOD = {"BackendState": "Running",
 
 async def test_call_goes_through_when_the_exit_node_is_the_live_exit_node(upstream):
     upstream.egress = egress(GOOD)
-    r = await upstream.call("search_places", {"term": "x"})
+    r = await upstream.call("find_places", {"term": "x"})
     assert not r.isError
 
 
@@ -99,7 +99,7 @@ async def test_call_goes_through_when_the_exit_node_is_the_live_exit_node(upstre
 ])
 async def test_call_is_refused_unless_the_exit_node_is_routing(upstream, status, why):
     upstream.egress = egress(status)
-    r = await upstream.call("search_places", {"term": "x"})
+    r = await upstream.call("find_places", {"term": "x"})
     assert r.isError and why in r.content[0].text and "Not sent to Beli" in r.content[0].text
 
 
@@ -107,7 +107,7 @@ async def test_unreachable_egress_node_refuses(upstream):
     def boom(request):
         raise httpx.ConnectError("no socket")
     upstream.egress = g.Egress("/unused", EXIT, httpx.MockTransport(boom))
-    r = await upstream.call("search_places", {"term": "x"})
+    r = await upstream.call("find_places", {"term": "x"})
     assert r.isError and "unreachable" in r.content[0].text
 
 
@@ -205,7 +205,7 @@ def test_full_flow_then_tools_over_http(client, google):
     client.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"}, headers=hdrs)
     r = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, headers=hdrs)
     assert r.status_code == 200
-    assert "search_places" in r.text and "rank_place" not in r.text and "upload_photo" not in r.text
+    assert "find_places" in r.text and "rank_place" not in r.text and "upload_photo" not in r.text
     stored = client.prov.token_file.read_text()
     assert tok.json()["access_token"] not in stored
 
@@ -275,17 +275,17 @@ def test_pending_logins_are_capped(client):
 
 def test_tools_env_replaces_the_default_allowlist():
     assert g.allowed_tools(None) == g.DEFAULT_TOOLS
-    assert g.allowed_tools(" search_places, rank_place ,") == {"search_places", "rank_place"}
+    assert g.allowed_tools(" find_places, rank_place ,") == {"find_places", "rank_place"}
 
 
 @pytest.mark.parametrize("name", sorted(g.NEVER))
 def test_tools_env_cannot_expose_never_tools(name):
     with pytest.raises(SystemExit):
-        g.allowed_tools(f"search_places,{name}")
+        g.allowed_tools(f"find_places,{name}")
 
 
 async def test_never_tools_stay_hidden_even_if_allowed(monkeypatch):
-    up = g.Upstream(sys.executable, [str(FAKE)], allowed=frozenset({"search_places", "upload_photo"}))
-    assert {t.name for t in await up.tools()} == {"search_places"}
+    up = g.Upstream(sys.executable, [str(FAKE)], allowed=frozenset({"find_places", "upload_photo"}))
+    assert {t.name for t in await up.tools()} == {"find_places"}
     r = await up.call("upload_photo", {"imagePath": "/etc/passwd"})
     assert r.isError and "Unknown tool" in r.content[0].text

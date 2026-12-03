@@ -10,17 +10,17 @@ mcp = FastMCP("fake-beli")
 
 
 @mcp.tool()
-def search_places(term: str) -> str:
+def find_places(term: str) -> str:
     return json.dumps({"term": term})
 
 
 @mcp.tool()
-def bookmark(businessId: int) -> str:
+def save_place(businessId: int) -> str:
     raise ToolError("Write blocked.")
 
 
 @mcp.tool()
-def get_been() -> str:
+def get_list() -> str:
     return json.dumps({k: v for k, v in os.environ.items() if "BELI" in k})
 
 

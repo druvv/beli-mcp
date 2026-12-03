@@ -7,6 +7,7 @@ import { registerReviewTools } from "./reviews.js";
 import { registerPhotoTools } from "./photos.js";
 import { registerBookmarkTools } from "./bookmarks.js";
 import { registerDraftTools } from "./drafts.js";
+import { registerPlaceTools } from "./places.js";
 
 export function registerAllTools(server: McpServer, ctx: AppContext): void {
   registerAuthTools(server, ctx);
@@ -16,4 +17,5 @@ export function registerAllTools(server: McpServer, ctx: AppContext): void {
   registerPhotoTools(server, ctx);
   registerBookmarkTools(server, ctx);
   registerDraftTools(server, ctx);
+  registerPlaceTools(server, ctx);
 }

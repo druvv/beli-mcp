@@ -40,14 +40,19 @@ export const LoggedInResponse = z.object({
 });
 
 /** Public-ish profile fields surfaced in member search results. */
-export const MemberSummary = z.object({
-  id: Uuid,
-  full_name: z.string().nullable().optional(),
-  username: z.string(),
-  instagram_url: z.string().nullable().optional(),
-  tiktok_url: z.string().nullable().optional(),
-  profile_photo: z.string().nullable().optional(),
-});
+export const MemberSummary = z
+  .object({
+    id: Uuid,
+    full_name: z.string().nullable().optional(),
+    username: z.string(),
+    instagram_url: z.string().nullable().optional(),
+    tiktok_url: z.string().nullable().optional(),
+    profile_photo: z.string().nullable().optional(),
+    /** Whether you follow them (member search only). */
+    following: z.boolean().optional(),
+    public: z.boolean().optional(),
+  })
+  .passthrough();
 export type MemberSummary = z.infer<typeof MemberSummary>;
 
 /** Reference linking a business to its Google place id (used widely). */

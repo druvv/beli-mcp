@@ -5,6 +5,7 @@ import {
   type EndpointId,
   type Endpoints,
   type Sentiment,
+  type UserRecScoresRequest,
 } from "@beli/contract";
 import type { z } from "zod";
 import { baseHeaders, BeliApiError, buildUrl } from "./http.js";
@@ -350,6 +351,60 @@ export class BeliClient {
       | { id?: number; name?: string }
       | undefined;
     return { businessId: resolved?.id ?? null, name: resolved?.name ?? name };
+  }
+
+  // ---- recs ----
+  /** The Recs page. `user` is filled in. */
+  async userRecScores(req: Omit<UserRecScoresRequest, "user">) {
+    await this.ensureAuth();
+    return this.request("userRecScores", {
+      body: { ...req, user: this.requireUserId() },
+    });
+  }
+
+  /** Rec score and rating count for each id, in chunks of 100. */
+  async recScoresFor(
+    ids: number[],
+    category: Category = "RES",
+    pause: () => Promise<void> = async () => {},
+  ): Promise<Map<number, { rec_score: number | null; rating_count: number | null }>> {
+    await this.ensureAuth();
+    const out = new Map<number, { rec_score: number | null; rating_count: number | null }>();
+    const unique = [...new Set(ids)];
+    for (let i = 0; i < unique.length; i += 100) {
+      await pause();
+      const res = await this.request("recScoreBatch", {
+        body: {
+          user: this.requireUserId(),
+          businesses: unique.slice(i, i + 100),
+          category,
+          avg_only: false,
+          return_expected_percentiles: true,
+          allow_databusinessfloat_fallback: true,
+        },
+      });
+      for (const r of res.results) {
+        out.set(r.business_id, {
+          rec_score: r.expected_percentile_score ?? null,
+          rating_count: r.count ?? null,
+        });
+      }
+    }
+    return out;
+  }
+
+  async allCuisines(): Promise<string[]> {
+    const res = await this.request("allCuisines");
+    return res.results.map((c) => c.value);
+  }
+
+  /** Member search; people you follow are flagged `following`. */
+  async searchMembers(query: string) {
+    await this.ensureAuth();
+    return this.request("searchMembers", {
+      params: { viewer: this.requireUserId(), query },
+      query: { include_followed: "true" },
+    });
   }
 
   // ---- lists ----

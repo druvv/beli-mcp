@@ -13,7 +13,7 @@ monorepo built zod-first.
 |---------|--------------|------------|
 | [`packages/contract`](./packages/contract) | `@beli/contract` | **zod schemas = source of truth** for every endpoint payload, a typed endpoint registry, and an OpenAPI 3.1 doc generated from the schemas. |
 | [`packages/client`](./packages/client) | `@beli/client` | Typed API client with login-once session management (auto-refresh). Validates responses against the contract. |
-| [`packages/mcp-server`](./packages/mcp-server) | `beli-mcp` | The MCP server (`npx beli-mcp`). Tools for search, reviews, photos, bookmarks, and local drafts. |
+| [`packages/mcp-server`](./packages/mcp-server) | `beli-mcp` | The MCP server (`npx beli-mcp`). Agent-facing place tools (`find_places`, `lookup_place`, `place_details`, `get_list`, `find_person`, `save_place`), plus lower-level tools for search, reviews, photos, bookmarks and local drafts. |
 | [`gateway`](./gateway) | — | Hosted front for claude.ai custom connectors: OAuth (Google sign-in) + tool allowlist over the stdio server. Python, Docker image included. |
 
 `research/` holds the reverse-engineering artifacts (analysis docs, captures,

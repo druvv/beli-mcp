@@ -14,7 +14,7 @@ endpoint over TLS, so its claims are trusted without checking the signature
 (OpenID Connect Core 3.1.3.7); aud and iss are still checked.
 
 Only the tools in the allowlist are listed or callable. The default is reads
-plus Want-to-Try bookmarks; BELI_MCP_TOOLS replaces it. Some tools can never
+plus saving to Want to Try; BELI_MCP_TOOLS replaces it. Some tools can never
 be exposed (NEVER): upload_photo uploads whatever local file path it is
 given, which on a server is a file-read primitive, delete_photo is
 destructive, and login/logout open a browser (the server logs in headlessly
@@ -78,19 +78,19 @@ GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
 GOOGLE_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 USER_AGENT = "beli-mcp-gateway/1.0"
 
-# Default allowlist: read tools, plus Want-to-Try bookmarks. With
+# Default allowlist: the agent-facing place tools (reads, plus saving to Want
+# to Try). The older one-endpoint tools (search_places, business_detail,
+# get_been, ...) still exist upstream and can be listed in BELI_MCP_TOOLS. With
 # BELI_ALLOW_WRITES=1 upstream skips its own confirm step, so every write
 # listed here takes effect immediately when called.
 DEFAULT_TOOLS = frozenset({
-    "auth_status",
-    "search_places",
-    "find_business",
-    "business_detail",
-    "get_been",
-    "get_want_to_try",
-    "list_photos",
-    "bookmark",
-    "unbookmark",
+    "find_places",
+    "lookup_place",
+    "place_details",
+    "get_list",
+    "find_person",
+    "save_place",
+    "unsave_place",
 })
 
 # Never exposed, whatever BELI_MCP_TOOLS says.
@@ -107,11 +107,14 @@ def allowed_tools(spec: str | None) -> frozenset[str]:
 
 
 DEFAULT_INSTRUCTIONS = (
-    "A Beli account (restaurant rankings). Use search_places or find_business to get a "
-    "business id, then business_detail for details and scores (average, rating count, "
-    "Rec score), or bookmark it to Want to Try. get_been and get_want_to_try read the "
-    "account's lists, or another user's given their UUID. Beli rate limits its unofficial "
-    "API: look things up, do not bulk-scrape.")
+    "A Beli account (restaurant rankings). To find places, use find_places with an area "
+    "(near as \"lat,lng\" from your own knowledge, or neighborhood/city) and filters such as "
+    "cuisine, max_price, open_now and not_been; results are ranked by rec_score, Beli's 0-10 "
+    "prediction of how much the user will like a place. For a named place use lookup_place, "
+    "then place_details for hours and the all-members average score. get_list reads the "
+    "user's or a friend's Been and Want to Try lists (person can be a name). save_place adds "
+    "to Want to Try. Beli rate limits its unofficial API: prefer one well-filtered "
+    "find_places call over many place_details calls.")
 
 # Upstream needs its own Beli settings and nothing of ours (no OAuth secrets).
 # The proxy variables are passed so Beli traffic can be routed via a proxy.
