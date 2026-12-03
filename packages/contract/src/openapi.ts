@@ -70,7 +70,7 @@ export function buildOpenApiDocument() {
         "Snapshot of app v" +
         META.appVersion +
         "; no compatibility guarantee. Every authenticated request also needs " +
-        "Origin: https://localhost.",
+        "Origin: http://localhost.",
     },
     servers: Object.values(HOSTS).map((url) => ({ url })),
   });

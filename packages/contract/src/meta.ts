@@ -21,10 +21,15 @@ export const META = {
   appBuild: "413",
   packageName: "com.beliapp.myapp",
   reversedOn: "2026-06-14",
-  /** Every authenticated request needs these (missing Origin -> 403). */
+  /**
+   * Every authenticated request needs these (missing Origin -> 403).
+   * Since app v11 /api/token/ also 403s "You do not have permission to perform
+   * this action." for https://localhost and accepts exactly http://localhost,
+   * which is what the v11.2.1 Android build sends (checked 2026-12-03).
+   */
   requiredHeaders: {
-    Origin: "https://localhost",
-    Referer: "https://localhost/",
+    Origin: "http://localhost",
+    Referer: "http://localhost/",
   },
   /** Token lifetimes observed from decoded JWTs. */
   token: {
