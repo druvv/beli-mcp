@@ -14,6 +14,7 @@ monorepo built zod-first.
 | [`packages/contract`](./packages/contract) | `@beli/contract` | **zod schemas = source of truth** for every endpoint payload, a typed endpoint registry, and an OpenAPI 3.1 doc generated from the schemas. |
 | [`packages/client`](./packages/client) | `@beli/client` | Typed API client with login-once session management (auto-refresh). Validates responses against the contract. |
 | [`packages/mcp-server`](./packages/mcp-server) | `beli-mcp` | The MCP server (`npx beli-mcp`). Tools for search, reviews, photos, bookmarks, and local drafts. |
+| [`gateway`](./gateway) | — | Hosted front for claude.ai custom connectors: OAuth (Google sign-in) + tool allowlist over the stdio server. Python, Docker image included. |
 
 `research/` holds the reverse-engineering artifacts (analysis docs, captures,
 the original Python reference client) and is **not published**.
@@ -45,6 +46,15 @@ npm run gen:openapi   # regenerate packages/contract/openapi.json from zod
 
 See [`packages/mcp-server/README.md`](./packages/mcp-server/README.md) for the
 `npx beli-mcp` quickstart and client configuration.
+
+### As a claude.ai connector (hosted)
+
+`beli-mcp` speaks stdio, so claude.ai can't use it directly.
+[`gateway/`](./gateway) is a small Python server that you host in front of
+it. It serves MCP over HTTPS with its own OAuth server (Google sign-in, a
+static client, no dynamic registration) and exposes only the tools on its
+allowlist. [`gateway/README.md`](./gateway/README.md) covers setup, and a
+Docker image is included.
 
 ## License
 
